@@ -1,0 +1,155 @@
+# 定义阶段
+stages:
+  - build
+  - dev
+  - test
+  - staging
+  - production
+  - service
+
+# 包含模板
+include:
+  - project: 'huanqiu/ci-template'
+    file: 'v/build.yml'
+  - project: 'huanqiu/ci-template'
+    file: 'v/deploy/deploy.yml'
+  - project: 'huanqiu/ci-template'
+    file: 'v/deploy/service.yml'
+
+# 扩展 job
+deploy_test:
+  extends: .deploy_test
+  variables:
+    K8S_REPLICAS: 1
+deploy_staging:
+  extends: .deploy_staging
+  variables:
+    K8S_REPLICAS: 1
+deploy_production:
+  extends: .deploy_production
+  variables:
+    K8S_REPLICAS: 3
+
+build_release:
+  extends: .build
+  tags:
+    - kubernetes-siliconvalley   #指定不同运营商runner
+  only:
+    - develop
+    - master
+    - tags
+  stage: build
+
+deploy_dev:
+  extends: .deploy
+  tags:
+    - kubernetes    #指定不同运营商runner
+  only:
+    - develop      #写入指定分支或tags
+  stage: dev     #腾讯云为test,无beta;cs华为云为beta，无test
+  # when: manual
+  except:
+    - tags
+  variables:
+    K8S_REPLICAS: 1
+    PROJECT_ISP: tx   #集群所在运营商，tx为腾讯云，hw为华为云
+    CI_K8S_ENVIRONMENT: dev  #腾讯云为test,无beta;cs华为云为beta，无test，此参数指定命名空间时使用
+    CI_K8S_NAME: dev    #gitlab控制台项目中的部署环境，代码部署环境
+    CI_COMMIT_SHA_TAG: $CI_COMMIT_SHA   #指定生成和下载镜像的版本,测试环境为哈希值，正式为tags值
+
+service_dev:
+  extends: .service
+  tags:
+    - kubernetes
+  only:
+    - develop
+  except:
+    - tags
+  variables:
+    PROJECT_ISP: tx      #集群所在运营商，tx为腾讯云，hw为华为云
+    CI_K8S_ENVIRONMENT: dev    #部署环境，此参数指定命名空间时使用
+    CI_K8S_NAME: dev   #gitlab控制台项目中的部署环境，代码部署环境
+
+deploy_test:
+  extends: .deploy
+  tags:
+    - kubernetes    #指定不同运营商runner
+  only:
+    - master      #写入指定分支或tags
+  stage: test     #腾讯云为test,无beta;cs华为云为beta，无test
+  # when: manual
+  except:
+    - tags
+  variables:
+    K8S_REPLICAS: 1
+    PROJECT_ISP: tx   #集群所在运营商，tx为腾讯云，hw为华为云
+    CI_K8S_ENVIRONMENT: test  #腾讯云为test,无beta;cs华为云为beta，无test，此参数指定命名空间时使用
+    CI_K8S_NAME: test    #gitlab控制台项目中的部署环境，代码部署环境
+    CI_COMMIT_SHA_TAG: $CI_COMMIT_SHA   #指定生成和下载镜像的版本,测试环境为哈希值，正式为tags值
+
+service_test:
+  extends: .service
+  tags:
+    - kubernetes
+  only:
+    - master
+  except:
+    - tags
+  variables:
+    PROJECT_ISP: tx      #集群所在运营商，tx为腾讯云，hw为华为云
+    CI_K8S_ENVIRONMENT: test    #部署环境，此参数指定命名空间时使用
+    CI_K8S_NAME: test   #gitlab控制台项目中的部署环境，代码部署环境
+
+deploy_staging:
+  extends: .deploy
+  tags:
+    - kubernetes    #指定runner
+  only:
+    - tags      #写入具体分支或按照tags
+  stage: staging
+  when: manual
+  variables:
+    K8S_REPLICAS: 1
+    PROJECT_ISP: tx   #集群所在运营商，tx为腾讯云，hw为华为云
+    CI_K8S_ENVIRONMENT: staging #部署环境，此参数指定命名空间时使用
+    CI_K8S_NAME: staging     #cs无staging环境，暂无华为staging，gitlab控制台项目中的部署环境，代码部署环境
+    CI_COMMIT_SHA_TAG: $CI_COMMIT_TAG   #指定生成和下载镜像的版本,测试环境为哈希值，正式为tags值
+
+service_staging:
+  extends: .service
+  tags:
+    - kubernetes
+  only:
+    - tags
+  variables:
+    PROJECT_ISP: tx
+    CI_K8S_ENVIRONMENT: staging
+    CI_K8S_NAME: staging
+
+deploy_production:
+  extends: .deploy
+  tags:
+    - kubernetes
+  when: manual
+  only:
+    - tags
+  stage: production
+  variables:
+    K8S_REPLICAS: 3
+    PROJECT_ISP: tx
+    CI_K8S_ENVIRONMENT: production
+    CI_K8S_NAME: production
+    CI_COMMIT_SHA_TAG: $CI_COMMIT_TAG
+
+service_production:
+  extends: .service
+  tags:
+    - kubernetes
+  only:
+    - tags
+  variables:
+    PROJECT_ISP: tx
+    CI_K8S_ENVIRONMENT: production
+    CI_K8S_NAME: production
+
+
