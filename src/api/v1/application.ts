@@ -4,6 +4,7 @@ import { applicationService } from '@/services';
 import { autoRefreshToken } from '@/middlewares/jwt';
 import { getConsoleToken } from '@/core/oidc';
 import ApplicationService from '@/services/ApplicationService';
+import { consoleDomain } from '@/config/config.json';
 
 const res = new Resolve();
 
@@ -15,7 +16,7 @@ applicationRouter.get('/list', async (ctx) => {
     const { page = '1', pageSize = '10', name, creatorId } = ctx.query;
     const consoleToken = await getConsoleToken();
     const applicationService = new ApplicationService({
-      baseURL: process.env.CONSOLE_DOMAIN || '',
+      baseURL: consoleDomain || '',
     });
     applicationService.setAuthToken(consoleToken.access_token);
     const result = await applicationService.getApplicationList({
@@ -36,7 +37,7 @@ applicationRouter.get('/config', autoRefreshToken, async (ctx) => {
     const { id } = ctx.query;
     const consoleToken = await getConsoleToken();
     const applicationService = new ApplicationService({
-      baseURL: process.env.CONSOLE_DOMAIN || '',
+      baseURL: consoleDomain || '',
     });
     applicationService.setAuthToken(consoleToken.access_token);
     const result = await applicationService.getApplicationConfig(id as string);

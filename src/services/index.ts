@@ -1,5 +1,6 @@
 import ApplicationService from './ApplicationService';
 import HttpClient, { HttpClientConfig } from '@/lib/httpClient';
+import { consoleDomain } from '@/config/config.json';
 
 // 服务实例缓存
 const serviceInstances = new Map<string, any>();
@@ -60,7 +61,7 @@ class ServiceFactory {
 
 // 应用服务实例
 export const applicationService = ServiceFactory.getApplicationService({
-  baseURL: process.env.CONSOLE_DOMAIN || '',
+  baseURL: consoleDomain || '',
   timeout: 15000,
 });
 
