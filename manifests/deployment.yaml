@@ -31,7 +31,7 @@ spec:
         - name: __CI_PROJECT_PATH_SLUG__
           image: __CI_REGISTRY_REPO_URL__/__CI_PROJECT_ROOT_NAMESPACE__/__CI_PROJECT_PATH_SLUG__:__TAG__ # 前面是镜像的地址
           volumeMounts:
-            - name: promotion-api
+            - name: boss-api
               mountPath: '/usr/app/src/config/config.json'
               subPath: config.json
               readOnly: true
@@ -47,9 +47,9 @@ spec:
               protocol: TCP
               containerPort: 80
       volumes:
-        - name: promotion-api
+        - name: boss-api
           secret:
-            secretName: promotion-api
+            secretName: boss-api
             items:
               - key: config.json
                 path: config.json
