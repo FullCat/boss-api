@@ -53,22 +53,6 @@ pipelines:
           artifacts:
             - dist/**
       - step:
-          name: cos
-          image:
-            name: harbor.zlibs.com/library/library-cos-uploader:v2.0.0
-            username: $CI_REGISTRY_USERNAME
-            password: $CI_REGISTRY_PASSWORD
-          runs-on:
-            - txtestk8s
-          script:
-            - export CI_COS_REGION=${CI_COS_REGION_TEST}  CI_COS_BUCKET=${CI_COS_BUCKET_TEST}  CI_CDN_HOST=${CI_CDN_HOST_TEST}
-            - export  BITBUCKET_PROJECT_NAME=$(echo $BITBUCKET_PROJECT_KEY | tr '[A-Z]' '[a-z]'|cut -d '_' -f 1)  PROJECT_GROUP=$(echo $BITBUCKET_PROJECT_KEY | tr '[A-Z]' '[a-z]'|cut -d '_' -f 2)
-            - export  kube_project_namespace=ci-${BITBUCKET_PROJECT_NAME}-${CI_ENVIRONMENT_SLUG}   CI_PROJECT_PATH_SLUG=${BITBUCKET_PROJECT_NAME}-${PROJECT_GROUP}-${BITBUCKET_REPO_SLUG}  CI_PIPELINE_ID=${BITBUCKET_BUILD_NUMBER}
-            - test -z "${CI_PROJECT_PATH_SLUG_OTHER}" && export  CI_PROJECT_PATH_SLUG_OTHER="${CI_PROJECT_PATH_SLUG}"
-            - cos-uploader ${BITBUCKET_REPO_SLUG}-assets
-            - coscmd upload -rs dist/ /${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}
-            - echo "done"
-      - step:
           trigger: manual
           name: deploy-test
           image: harbor.zlibs.com/bitnami/kubectl
@@ -108,23 +92,6 @@ pipelines:
             - ./ci-template/v/build-customize
           artifacts:
             - dist/**
-      - step:
-          name: cos
-          image:
-            name: harbor.zlibs.com/library/library-cos-uploader:v2.0.0
-            username: $CI_REGISTRY_USERNAME
-            password: $CI_REGISTRY_PASSWORD
-          runs-on:
-            - txtestk8s
-          script:
-            - export  CI_COS_REGION=${CI_COS_REGION_PROD}  CI_COS_BUCKET=${CI_COS_BUCKET_PROD}  CI_CDN_HOST=${CI_CDN_HOST_PROD}
-            - export  BITBUCKET_PROJECT_NAME=$(echo $BITBUCKET_PROJECT_KEY | tr '[A-Z]' '[a-z]'|cut -d '_' -f 1)  PROJECT_GROUP=$(echo $BITBUCKET_PROJECT_KEY | tr '[A-Z]' '[a-z]'|cut -d '_' -f 2)
-            - export  kube_project_namespace=ci-${BITBUCKET_PROJECT_NAME}-${CI_ENVIRONMENT_SLUG}   CI_PROJECT_PATH_SLUG=${BITBUCKET_PROJECT_NAME}-${PROJECT_GROUP}-${BITBUCKET_REPO_SLUG}  CI_PIPELINE_ID=${BITBUCKET_BUILD_NUMBER}
-            - test -z "${CI_PROJECT_PATH_SLUG_OTHER}" && export  CI_PROJECT_PATH_SLUG_OTHER="${CI_PROJECT_PATH_SLUG}"
-            - cos-uploader assets
-            - coscmd upload -rs dist/ /assets/${BITBUCKET_BUILD_NUMBER}
-            - echo "done"
-
       - step:
           name: deploy-staging
           image: harbor.zlibs.com/bitnami/kubectl
