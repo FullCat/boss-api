@@ -62,11 +62,12 @@ export class LdapService {
   private client: ldap.Client | null;
 
   constructor() {
+    console.log(ldapUrl, ldapBindDN, ldapPassword, ldapUserBaseDN);
     this.config = {
-      url: ldapUrl || 'ldap://123.249.28.213:1389',
-      bindDN: ldapBindDN || 'cn=admin,dc=example,dc=org',
-      bindPassword: ldapPassword || '123456',
-      userBaseDN: ldapUserBaseDN || 'ou=users,dc=example,dc=org',
+      url: ldapUrl || '',
+      bindDN: ldapBindDN || '',
+      bindPassword: ldapPassword || '',
+      userBaseDN: ldapUserBaseDN || '',
     };
     this.client = null;
   }
