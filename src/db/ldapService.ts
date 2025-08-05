@@ -1,5 +1,11 @@
-import ldap, {AttributeJson} from 'ldapjs';
+import ldap, { AttributeJson } from 'ldapjs';
 import dotenv from 'dotenv';
+import {
+  ldapUrl,
+  ldapBindDN,
+  ldapPassword,
+  ldapUserBaseDN,
+} from '@/config/config.json';
 
 dotenv.config();
 
@@ -57,10 +63,10 @@ export class LdapService {
 
   constructor() {
     this.config = {
-      url: process.env.LDAP_URL || 'ldap://123.249.28.213:1389',
-      bindDN: process.env.LDAP_BIND_DN || 'cn=admin,dc=example,dc=org',
-      bindPassword: process.env.LDAP_BIND_PASSWORD || '123456',
-      userBaseDN: 'ou=users,dc=example,dc=org'
+      url: ldapUrl || 'ldap://123.249.28.213:1389',
+      bindDN: ldapBindDN || 'cn=admin,dc=example,dc=org',
+      bindPassword: ldapPassword || '123456',
+      userBaseDN: ldapUserBaseDN || 'ou=users,dc=example,dc=org',
     };
     this.client = null;
   }
@@ -71,7 +77,7 @@ export class LdapService {
     return new Promise((resolve, reject) => {
       this.client = ldap.createClient({
         url: this.config.url,
-        reconnect: true
+        reconnect: true,
       });
 
       this.client.bind(this.config.bindDN, this.config.bindPassword, (err) => {
@@ -102,12 +108,14 @@ export class LdapService {
     }
   }
 
-  public async searchUsers(options: SearchOptions): Promise<PaginatedResult<User>> {
+  public async searchUsers(
+    options: SearchOptions
+  ): Promise<PaginatedResult<User>> {
     const {
       page = 1,
       pageSize = 10,
       filter = '(objectClass=*)',
-      attributes = []
+      attributes = [],
     } = options;
 
     await this.connect();
@@ -115,31 +123,34 @@ export class LdapService {
     return new Promise((resolve, reject) => {
       const entries: User[] = [];
       const startIndex = (page - 1) * pageSize;
-      
+
       const searchOptions: ldap.SearchOptions = {
         filter: filter,
         scope: 'sub',
-        attributes: attributes.length > 0 ? attributes : [
-          'id',
-          'kind',
-          'cn',
-          'sn',
-          'mail',
-          'avatar',
-          'postalAddress',
-          'telephoneNumber',
-          'totp',
-          'userPassword',
-          'googleId',
-          'wechatOpenid',
-          'appleSub',
-          'source',
-          'createdAt',
-          'updatedAt'
-        ],
+        attributes:
+          attributes.length > 0
+            ? attributes
+            : [
+                'id',
+                'kind',
+                'cn',
+                'sn',
+                'mail',
+                'avatar',
+                'postalAddress',
+                'telephoneNumber',
+                'totp',
+                'userPassword',
+                'googleId',
+                'wechatOpenid',
+                'appleSub',
+                'source',
+                'createdAt',
+                'updatedAt',
+              ],
         paged: true,
         sizeLimit: pageSize,
-        timeLimit: 10
+        timeLimit: 10,
       };
 
       this.client?.search(this.config.userBaseDN, searchOptions, (err, res) => {
@@ -149,8 +160,10 @@ export class LdapService {
           return;
         }
         // ldap.SearchEntry
-        res.on('searchEntry', (entry:ldap.SearchEntry ) => {
-          const user = this.mapLdapEntryToUser(arrayToObject(entry.json.attributes));
+        res.on('searchEntry', (entry: ldap.SearchEntry) => {
+          const user = this.mapLdapEntryToUser(
+            arrayToObject(entry.json.attributes)
+          );
           entries.push(user);
         });
 
@@ -162,13 +175,15 @@ export class LdapService {
         res.on('end', (result: any) => {
           this.disconnect();
           if (result.status !== 0) {
-            reject(new Error(`LDAP search ended with status: ${result.status}`));
+            reject(
+              new Error(`LDAP search ended with status: ${result.status}`)
+            );
           } else {
             resolve({
               total: entries.length,
               page,
               pageSize,
-              data: entries
+              data: entries,
             });
           }
         });
@@ -193,7 +208,7 @@ export class LdapService {
       appleSub: entry.appleSub || 'none',
       source: entry.source || 'default',
       createdAt: entry.createdAt || 'none',
-      updatedAt: entry.updatedAt || 'none'
+      updatedAt: entry.updatedAt || 'none',
     };
   }
 }
