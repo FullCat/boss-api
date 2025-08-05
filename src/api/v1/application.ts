@@ -1,11 +1,9 @@
 import Router from 'koa-router';
 import Resolve from '@/lib/helper';
-import { idp, secret, expiresIn } from '@/config/config.json';
-import { fetchClaimsFromIDP } from '@/lib/idp';
-import usersDao from '@/dao/users';
-import { v4 as uuidv4 } from 'uuid';
-import jwt from 'jsonwebtoken';
-import { getLoginUrl } from '@/core/loginUrl';
+import { applicationService } from '@/services';
+import { autoRefreshToken } from '@/middlewares/jwt';
+import { getConsoleToken } from '@/core/oidc';
+import ApplicationService from '@/services/ApplicationService';
 
 const res = new Resolve();
 
@@ -13,18 +11,38 @@ const applicationRouter = new Router({ prefix: '/api/v1/application' });
 
 // 获取应用列表
 applicationRouter.get('/list', async (ctx) => {
-  
+  try {
+    const { page = '1', pageSize = '10', name, creatorId } = ctx.query;
+    const consoleToken = await getConsoleToken();
+    const applicationService = new ApplicationService({
+      baseURL: process.env.CONSOLE_DOMAIN || '',
+    });
+    applicationService.setAuthToken(consoleToken.access_token);
+    const result = await applicationService.getApplicationList({
+      page: parseInt(page as string),
+      page_size: parseInt(pageSize as string),
+      name: name as string,
+      creator_id: creatorId as string,
+    });
+    ctx.body = res.json(result.data);
+  } catch (error: any) {
+    ctx.body = res.fail(error, '获取应用列表失败');
+  }
 });
 
 // 获取应用配置相关信息
-applicationRouter.get('/config', async (ctx) => {
-  const { idToken } = ctx.request.query;
-
+applicationRouter.get('/config', autoRefreshToken, async (ctx) => {
   try {
-    const confItem = idp;
-    let claims = await fetchClaimsFromIDP('', confItem, idToken as string);
+    const { id } = ctx.query;
+    const consoleToken = await getConsoleToken();
+    const applicationService = new ApplicationService({
+      baseURL: process.env.CONSOLE_DOMAIN || '',
+    });
+    applicationService.setAuthToken(consoleToken.access_token);
+    const result = await applicationService.getApplicationConfig(id as string);
+    ctx.body = res.json(result.data);
   } catch (error: any) {
-    ctx.body = res.fail(error, '获取应用配置相关信息失败');
+    ctx.body = res.fail(error, error.message || '获取应用配置失败');
   }
 });
 export default applicationRouter;

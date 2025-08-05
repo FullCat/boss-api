@@ -11,11 +11,9 @@ function getTokenInfo(ctx: Context): CreateParams {
   }
   return {
     name: '',
-    email: '',
     id: '',
     nickname: '',
     avatar: '',
-    address: '',
   };
 }
 

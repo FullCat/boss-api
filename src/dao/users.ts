@@ -5,8 +5,6 @@ export type CreateParams = {
   name: string;
   nickname: string;
   avatar: string;
-  address: string;
-  email: string;
 };
 
 class UserDao {
@@ -20,7 +18,7 @@ class UserDao {
     }
   }
 
-  // 通过email查询用户信息
+  // 通过id查询用户信息
   static async getUserByUserId(
     id: string
   ): Promise<[null | any, null | CreateParams]> {
@@ -33,8 +31,6 @@ class UserDao {
             name: res?.name || '',
             nickname: res?.nickname || '',
             avatar: res?.avatar || '',
-            address: res?.address || '',
-            email: res?.email || '',
             id: res?.id || '',
           },
         ];

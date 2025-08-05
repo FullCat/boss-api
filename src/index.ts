@@ -4,6 +4,8 @@ import koaBody from 'koa-body';
 import Cors from 'koa2-cors';
 
 import authRouter from '@/api/v1/auth';
+import tenantRouter from '@/api/v1/tenant';
+import applicationRouter from '@/api/v1/application';
 import '@/config';
 import '@/db';
 import { corsHandler } from '@/middlewares/cors';
@@ -23,7 +25,8 @@ app.use(koaBody());
 
 // 注册路由
 app.use(authRouter.routes());
-
+app.use(tenantRouter.routes());
+app.use(applicationRouter.routes());
 // 请求响应处理
 app.use(responseHandler);
 

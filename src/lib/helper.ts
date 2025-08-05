@@ -1,8 +1,8 @@
 class Resolve {
-  fail(err = {}, msg = '操作失败', errorCode = 10001) {
+  fail(err: any, msg = '操作失败', errorCode = 10001) {
     return {
       msg,
-      err,
+      error: err.message || err,
       errorCode,
     };
   }

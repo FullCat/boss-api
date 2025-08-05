@@ -20,7 +20,7 @@ export const autoRefreshToken = async (ctx: Context, next: Next) => {
       ) {
         // 刷新JWT
         const newToken = jwt.sign(
-          { name: decoded.name, id: decoded.id, email: decoded.email, nickname: decoded.nickname, avatar: decoded.avatar, address: decoded.address },
+          { name: decoded.name, id: decoded.id, nickname: decoded.nickname, avatar: decoded.avatar, },
           secret,
           {
             expiresIn,
