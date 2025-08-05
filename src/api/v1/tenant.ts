@@ -8,13 +8,13 @@ const res = new Resolve();
 const tenantRouter = new Router({ prefix: '/api/v1/tenant' });
 
 // 租户列表
-tenantRouter.get('/list', autoRefreshToken, async (ctx) => {
+tenantRouter.get('/list', async (ctx) => {
   try {
     const { page = '1', pageSize = '10', keyword } = ctx.query;
 
     let filter = '(objectClass=*)';
     if (keyword) {
-      filter = `(&(objectClass=*)(|(name=*${keyword}*)(email=*${keyword}*)))`;
+      filter = `(&(objectClass=*)(|(sn=${keyword})(mail=*${keyword}*)))`;
     }
 
     const result = await ldapService.searchUsers({
