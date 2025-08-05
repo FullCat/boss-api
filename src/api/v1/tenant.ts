@@ -8,7 +8,7 @@ const res = new Resolve();
 const tenantRouter = new Router({ prefix: '/api/v1/tenant' });
 
 // 租户列表
-tenantRouter.get('/list', async (ctx) => {
+tenantRouter.get('/list', autoRefreshToken, async (ctx) => {
   try {
     const { page = '1', pageSize = '10', keyword } = ctx.query;
 

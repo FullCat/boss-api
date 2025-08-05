@@ -47,6 +47,15 @@ class ApplicationService extends BaseService {
       this.httpClient.get<ApplicationResponse>(`/api/app/${appId}`)
     );
   }
+
+  /**
+   * 根据分类id查询分类详情
+   */
+  async getCategoryDetail(categoryId: string): Promise<ApplicationResponse> {
+    return this.apiCall('获取分类', () =>
+      this.httpClient.get<ApplicationResponse>(`/api/knowledge_base/${categoryId}`)
+    );
+  }
 }
 
 export default ApplicationService;
