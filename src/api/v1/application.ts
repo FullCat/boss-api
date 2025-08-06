@@ -40,15 +40,17 @@ applicationRouter.get('/config', autoRefreshToken, async (ctx) => {
     );
     const result = await applicationService.getApplicationConfig(id as string);
     const knowledgeIds = result.data.knowledge_base;
+    let categoryDetails = [];
 
-    // 批量获取分类详情
-    let categoryDetails = await Promise.all(
-      knowledgeIds.map((knowledgeId: string) =>
-        applicationService.getCategoryDetail(knowledgeId)
-      )
-    );
-
-    categoryDetails = categoryDetails.map((item: any) => item.data);
+    if (knowledgeIds !== null && knowledgeIds.length > 0) {
+      // 批量获取分类详情
+      categoryDetails = await Promise.all(
+        knowledgeIds.map((knowledgeId: string) =>
+          applicationService.getCategoryDetail(knowledgeId)
+        )
+      );
+      categoryDetails = categoryDetails.map((item: any) => item.data);
+    }
 
     result.data.knowledge_details = categoryDetails;
 
