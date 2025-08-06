@@ -41,6 +41,16 @@ class UserDao {
       return [error, null];
     }
   }
+
+  // 更新用户信息
+  static async updateUser(id: string, params: Partial<CreateParams>) {
+    try {
+      const res = await userModel.updateOne({ id }, params);
+      return [null, res];
+    } catch (error) {
+      return [error, null];
+    }
+  }
 }
 
 export default UserDao;

@@ -40,6 +40,8 @@ interface SearchOptions {
   pageSize?: number;
   filter?: string;
   attributes?: string[];
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 interface PaginatedResult<T> {
@@ -117,13 +119,14 @@ export class LdapService {
       pageSize = 10,
       filter = '(objectClass=*)',
       attributes = [],
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
     } = options;
 
     await this.connect();
 
     return new Promise((resolve, reject) => {
-      const entries: User[] = [];
-      const startIndex = (page - 1) * pageSize;
+      const allEntries: User[] = [];
 
       const searchOptions: ldap.SearchOptions = {
         filter: filter,
@@ -149,9 +152,8 @@ export class LdapService {
                 'createdAt',
                 'updatedAt',
               ],
-        paged: true,
-        sizeLimit: pageSize,
-        timeLimit: 10,
+        sizeLimit: 0, // 获取所有数据
+        timeLimit: 30,
       };
 
       this.client?.search(this.config.userBaseDN, searchOptions, (err, res) => {
@@ -165,7 +167,7 @@ export class LdapService {
           const user = this.mapLdapEntryToUser(
             arrayToObject(entry.json.attributes)
           );
-          entries.push(user);
+          allEntries.push(user);
         });
 
         res.on('error', (searchErr: Error) => {
@@ -180,11 +182,38 @@ export class LdapService {
               new Error(`LDAP search ended with status: ${result.status}`)
             );
           } else {
+            // 根据指定字段进行排序
+            allEntries.sort((a, b) => {
+              const getFieldValue = (user: User, field: string): any => {
+                return (user as any)[field] || '';
+              };
+
+              const valueA = getFieldValue(a, sortBy);
+              const valueB = getFieldValue(b, sortBy);
+
+              // 如果是日期字段，特殊处理
+              if (sortBy === 'createdAt' || sortBy === 'updatedAt') {
+                const dateA = new Date(valueA === 'none' ? 0 : valueA);
+                const dateB = new Date(valueB === 'none' ? 0 : valueB);
+                const comparison = dateB.getTime() - dateA.getTime();
+                return sortOrder === 'desc' ? comparison : -comparison;
+              }
+
+              // 字符串排序
+              const comparison = String(valueA).localeCompare(String(valueB));
+              return sortOrder === 'desc' ? -comparison : comparison;
+            });
+
+            // 在内存中进行分页
+            const startIndex = (page - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            const paginatedData = allEntries.slice(startIndex, endIndex);
+
             resolve({
-              total: entries.length,
+              total: allEntries.length,
               page,
               pageSize,
-              data: entries,
+              data: paginatedData,
             });
           }
         });
