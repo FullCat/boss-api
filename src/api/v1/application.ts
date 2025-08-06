@@ -12,11 +12,6 @@ const applicationRouter = new Router({ prefix: '/api/v1/application' });
 applicationRouter.get('/list', autoRefreshToken, async (ctx) => {
   try {
     const { page = '1', pageSize = '10', name, creatorId } = ctx.query;
-    const consoleToken = await getConsoleToken();
-    applicationService.setHeader(
-      'A1-Authorization',
-      'Bearer ' + consoleToken.access_token
-    );
     const result = await applicationService.getApplicationList({
       page: parseInt(page as string),
       page_size: parseInt(pageSize as string),
@@ -33,11 +28,6 @@ applicationRouter.get('/list', autoRefreshToken, async (ctx) => {
 applicationRouter.get('/config', autoRefreshToken, async (ctx) => {
   try {
     const { id } = ctx.query;
-    const consoleToken = await getConsoleToken();
-    applicationService.setHeader(
-      'A1-Authorization',
-      'Bearer ' + consoleToken.access_token
-    );
     const result = await applicationService.getApplicationConfig(id as string);
     const knowledgeIds = result.data.knowledge_base;
     let categoryDetails = [];
