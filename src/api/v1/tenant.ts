@@ -12,14 +12,22 @@ tenantRouter.get('/list', autoRefreshToken, async (ctx) => {
   try {
     const { page = '1', pageSize = '10', keyword } = ctx.query;
 
+    // 参数验证
+    const pageNum = Math.max(1, parseInt(page as string) || 1);
+    const pageSizeNum = Math.min(
+      100,
+      Math.max(1, parseInt(pageSize as string) || 10)
+    ); // 限制最大页面大小
+
     let filter = '(objectClass=*)';
     if (keyword) {
-      filter = `(&(objectClass=*)(|(sn=${keyword})(mail=*${keyword}*)))`;
+      // 改进搜索过滤器，支持更多字段
+      filter = `(&(objectClass=*)(|(cn=*${keyword}*)(sn=*${keyword}*)(mail=*${keyword}*)))`;
     }
 
     const result = await ldapService.searchUsers({
-      page: parseInt(page as string),
-      pageSize: parseInt(pageSize as string),
+      page: pageNum,
+      pageSize: pageSizeNum,
       filter: filter,
     });
 

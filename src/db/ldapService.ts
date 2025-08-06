@@ -122,8 +122,7 @@ export class LdapService {
     await this.connect();
 
     return new Promise((resolve, reject) => {
-      const entries: User[] = [];
-      const startIndex = (page - 1) * pageSize;
+      const allEntries: User[] = [];
 
       const searchOptions: ldap.SearchOptions = {
         filter: filter,
@@ -149,9 +148,8 @@ export class LdapService {
                 'createdAt',
                 'updatedAt',
               ],
-        paged: true,
-        sizeLimit: pageSize,
-        timeLimit: 10,
+        sizeLimit: 0, // 获取所有数据
+        timeLimit: 30,
       };
 
       this.client?.search(this.config.userBaseDN, searchOptions, (err, res) => {
@@ -165,7 +163,7 @@ export class LdapService {
           const user = this.mapLdapEntryToUser(
             arrayToObject(entry.json.attributes)
           );
-          entries.push(user);
+          allEntries.push(user);
         });
 
         res.on('error', (searchErr: Error) => {
@@ -180,11 +178,16 @@ export class LdapService {
               new Error(`LDAP search ended with status: ${result.status}`)
             );
           } else {
+            // 在内存中进行分页
+            const startIndex = (page - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            const paginatedData = allEntries.slice(startIndex, endIndex);
+
             resolve({
-              total: entries.length,
+              total: allEntries.length,
               page,
               pageSize,
-              data: entries,
+              data: paginatedData,
             });
           }
         });
