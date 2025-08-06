@@ -23,19 +23,15 @@ class ApplicationService extends BaseService {
   }
 
   /**
-   * 初始化令牌
-   */
-  private async initToken(): Promise<void> {
-    const token = await getConsoleToken();
-    this.httpClient.setBearerToken(token);
-  }
-
-  /**
    * 获取应用列表
    */
-  async getApplicationList(query: ApplicationListQuery = {}): Promise<ApplicationResponse> {
+  async getApplicationList(
+    query: ApplicationListQuery = {}
+  ): Promise<ApplicationResponse> {
     return this.apiCall('获取应用列表', () =>
-      this.httpClient.get<ApplicationResponse>('/api/app/list', { params: query })
+      this.httpClient.get<ApplicationResponse>('/api/app/list', {
+        params: query,
+      })
     );
   }
 
@@ -53,7 +49,9 @@ class ApplicationService extends BaseService {
    */
   async getCategoryDetail(categoryId: string): Promise<ApplicationResponse> {
     return this.apiCall('获取分类', () =>
-      this.httpClient.get<ApplicationResponse>(`/api/knowledge_base/${categoryId}`)
+      this.httpClient.get<ApplicationResponse>(
+        `/api/knowledge_base/${categoryId}`
+      )
     );
   }
 }

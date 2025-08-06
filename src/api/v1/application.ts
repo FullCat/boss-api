@@ -3,8 +3,6 @@ import Resolve from '@/lib/helper';
 import { applicationService } from '@/services';
 import { autoRefreshToken } from '@/middlewares/jwt';
 import { getConsoleToken } from '@/core/oidc';
-import ApplicationService from '@/services/ApplicationService';
-import { consoleDomain } from '@/config/config.json';
 
 const res = new Resolve();
 
@@ -15,9 +13,6 @@ applicationRouter.get('/list', autoRefreshToken, async (ctx) => {
   try {
     const { page = '1', pageSize = '10', name, creatorId } = ctx.query;
     const consoleToken = await getConsoleToken();
-    const applicationService = new ApplicationService({
-      baseURL: consoleDomain || '',
-    });
     applicationService.setAuthToken(consoleToken.access_token);
     const result = await applicationService.getApplicationList({
       page: parseInt(page as string),
@@ -36,9 +31,6 @@ applicationRouter.get('/config', autoRefreshToken, async (ctx) => {
   try {
     const { id } = ctx.query;
     const consoleToken = await getConsoleToken();
-    const applicationService = new ApplicationService({
-      baseURL: consoleDomain || '',
-    });
     applicationService.setAuthToken(consoleToken.access_token);
     const result = await applicationService.getApplicationConfig(id as string);
     const knowledgeIds = result.data.knowledge_base;
