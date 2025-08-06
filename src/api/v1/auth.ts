@@ -13,10 +13,10 @@ const authRouter = new Router({ prefix: '/api/v1/auth' });
 
 // 登录
 authRouter.get('/login', async (ctx) => {
-  try{
+  try {
     const loginUrl = getLoginUrl();
     ctx.redirect(loginUrl);
-  }catch(error: any){
+  } catch (error: any) {
     ctx.body = res.fail(error, '登录失败');
   }
 });
@@ -63,6 +63,7 @@ authRouter.get('/callback', async (ctx) => {
     let token;
 
     if (!userInfo) {
+      // 用户不存在，创建新用户
       const addUser = {
         id: oidcUserInfo.sub,
         name: oidcUserInfo.name,
@@ -74,16 +75,46 @@ authRouter.get('/callback', async (ctx) => {
         expiresIn,
       });
     } else {
-      token = jwt.sign(userInfo, secret, {
+      // 用户存在，检查是否需要更新用户信息
+      const newUserInfo = {
+        name: oidcUserInfo.name,
+        nickname: oidcUserInfo.nickname,
+        avatar: oidcUserInfo.picture || '',
+      };
+
+      // 比较用户信息是否有变化
+      const hasChanges =
+        userInfo.name !== newUserInfo.name ||
+        userInfo.nickname !== newUserInfo.nickname ||
+        userInfo.avatar !== newUserInfo.avatar;
+
+      let finalUserInfo = userInfo;
+
+      if (hasChanges) {
+        // 只有在数据有变化时才更新数据库
+        await usersDao.updateUser(oidcUserInfo.sub, newUserInfo);
+        finalUserInfo = {
+          ...userInfo,
+          ...newUserInfo,
+        };
+      }
+
+      token = jwt.sign(finalUserInfo, secret, {
         expiresIn,
       });
     }
     // 前端页面
-    ctx.body = res.json({token});
+    ctx.body = res.json({ token });
     // ctx.redirect(`${jumpUrl}?token=${token}`);
   } catch (error: any) {
     ctx.body = res.fail(error, '登录失败');
   }
+});
+
+// 获取登录链接
+authRouter.get('/getLoginUrl', async (ctx) => {
+  const loginUrl = getLoginUrl();
+  ctx.body = res.json({ loginUrl });
 });
 
 export default authRouter;
