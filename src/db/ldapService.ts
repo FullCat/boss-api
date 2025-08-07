@@ -165,7 +165,7 @@ export class LdapService {
         // ldap.SearchEntry
         res.on('searchEntry', (entry: ldap.SearchEntry) => {
           const user = this.mapLdapEntryToUser(
-            arrayToObject(entry.json.attributes)
+            arrayToObject(entry.pojo.attributes)
           );
           allEntries.push(user);
         });
