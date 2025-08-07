@@ -64,7 +64,7 @@ export class LdapService {
   private client: ldap.Client | null;
 
   constructor() {
-    console.log(ldapUrl, ldapBindDN, ldapPassword, ldapUserBaseDN);
+    console.log(ldapUrl, ldapBindDN, ldapUserBaseDN);
     this.config = {
       url: ldapUrl || '',
       bindDN: ldapBindDN || '',
