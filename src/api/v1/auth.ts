@@ -104,7 +104,7 @@ authRouter.get('/callback', async (ctx) => {
       });
     }
     // 前端页面
-    ctx.body = res.json({ token });
+    ctx.body = res.json({ token, idToken: oidcToken.id_token });
     // ctx.redirect(`${jumpUrl}?token=${token}`);
   } catch (error: any) {
     ctx.body = res.fail(error, '登录失败');

@@ -2,7 +2,6 @@ import Router from 'koa-router';
 import Resolve from '@/lib/helper';
 import { applicationService } from '@/services';
 import { autoRefreshToken } from '@/middlewares/jwt';
-import { getConsoleToken } from '@/core/oidc';
 
 const res = new Resolve();
 

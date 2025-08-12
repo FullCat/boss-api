@@ -25,9 +25,9 @@ tenantRouter.get('/list', autoRefreshToken, async (ctx) => {
       Math.max(1, parseInt(pageSize as string) || 10)
     ); // 限制最大页面大小
 
-    let filter = '(objectClass=*)';
+    let filter = '(&(objectClass=*)(kind=normal))';
     if (keyword) {
-      filter = `(&(objectClass=*)(|(sn=*${keyword}*)(mail=*${keyword}*)))`;
+      filter = `(&(objectClass=*)(kind=normal)(|(sn=${keyword})(mail=*${keyword}*)))`;
     }
 
     const result = await ldapService.searchUsers({

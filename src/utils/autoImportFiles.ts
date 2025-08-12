@@ -27,7 +27,7 @@ const autoImportFiles = (
       const stat = fs.statSync(fullPath);
       // 如果是文件夹并且需要递归，则执行
       if (stat.isDirectory() && isRecursive) {
-        readFileList(item, isRecursive, re);
+        readFileList(fullPath, isRecursive, re);
       } else {
         // 判断是否是需要操作的文件
         const fileInfo = filePathInfo(item);
@@ -55,17 +55,29 @@ const autoImportFiles = (
  * @param {koa} app
  * @return {*}
  */
-const autoRegisterRouter = (
+const autoRegisterRouter = async (
   dir: string,
   isRecursive: boolean = false,
   re: RegExp,
   app: koa
 ) => {
   const files = autoImportFiles(dir, isRecursive, re);
-  files.forEach(async (item) => {
-    const res = await item.data();
-    console.log(res);
-    app.use(res.default.routes());
-  });
+
+  // 使用 Promise.all 来正确处理异步操作
+  await Promise.all(
+    files.map(async (item) => {
+      try {
+        const res = await item.data();
+        if (res.default && typeof res.default.routes === 'function') {
+          app.use(res.default.routes());
+          console.log(`已注册路由: ${item.name}`); // 添加日志用于调试
+        } else {
+          console.warn(`文件 ${item.name} 没有正确导出路由`);
+        }
+      } catch (error) {
+        console.error(`注册路由失败 ${item.name}:`, error);
+      }
+    })
+  );
 };
 export default autoRegisterRouter;
