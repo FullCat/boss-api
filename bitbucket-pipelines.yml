@@ -85,14 +85,16 @@ pipelines:
           runs-on:
             - txoverseak8s
           script:
+            - export CDN_URL_PREFIX="https://${CI_CDN_HOST_PROD}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
+            - export BUILD_ENV="production"
             - export auth_url=$(echo $template_url |base64 -d)
-            - export CDN_URL_PREFIX="//${CI_CDN_HOST_PROD}/assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
-            - dist/**
+            - dist/***
       - step:
+          trigger: manual
           name: deploy-staging
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
@@ -116,7 +118,6 @@ pipelines:
             - git clone ${auth_url}
             - chmod +x ci-template/v/deploy/service
             - ./ci-template/v/deploy/service
-
       - step:
           trigger: manual
           name: deploy-prod
