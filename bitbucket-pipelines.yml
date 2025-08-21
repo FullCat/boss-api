@@ -96,7 +96,7 @@ pipelines:
           name: deploy-staging
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txstagingk8s
+            - txaskprod
           script:
             - export DEPLOY_FILE_NAME=deployment CI_ENVIRONMENT_SLUG=staging K8S_REPLICAS=1  PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -109,7 +109,7 @@ pipelines:
           name: deploy-staging-service
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txstagingk8s
+            - txaskprod
           script:
             - export  CI_ENVIRONMENT_SLUG=staging PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -122,7 +122,7 @@ pipelines:
           name: deploy-prod
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txprodk8s
+            - txaskprod
           script:
             - export DEPLOY_FILE_NAME=deployment CI_ENVIRONMENT_SLUG=production K8S_REPLICAS=1  PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -135,7 +135,7 @@ pipelines:
           name: deploy-prod-service
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txprodk8s
+            - txaskprod
           script:
             - export  CI_ENVIRONMENT_SLUG=production PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
