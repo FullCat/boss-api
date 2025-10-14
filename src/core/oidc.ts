@@ -21,4 +21,7 @@ export const getUserInfo = async (id_token: string) =>
 
 // 获取console token
 export const getConsoleToken = async () =>
-  await app.oauth.client_credentials.get_token();
+  await app.oauth.client_credentials.get_token_by_target('console');
+
+export const getVaultToken = async () =>
+  await app.oauth.client_credentials.get_token_by_target('vault');
