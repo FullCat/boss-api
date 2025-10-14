@@ -4,6 +4,8 @@ import {
   clientSecret,
   redirectUri,
   endpoint,
+  consoleTarget,
+  vaultTarget,
 } from '@/config/config.json';
 
 let app = new App(endpoint, clientId, clientSecret, redirectUri);
@@ -21,7 +23,7 @@ export const getUserInfo = async (id_token: string) =>
 
 // 获取console token
 export const getConsoleToken = async () =>
-  await app.oauth.client_credentials.get_token_by_target('console');
+  await app.oauth.client_credentials.get_token_by_target(consoleTarget);
 
 export const getVaultToken = async () =>
-  await app.oauth.client_credentials.get_token_by_target('vault');
+  await app.oauth.client_credentials.get_token_by_target(vaultTarget);
