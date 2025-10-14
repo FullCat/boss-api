@@ -54,7 +54,7 @@ export const isValidPaymentMethod = (
  */
 export enum RechargeType {
   ONE_TIME_PAYMENT = 'ONE_TIME_PAYMENT', // 用户手动支付
-  SYSTEM_GRANT = 'SYSTEM_GRANT', // 系统初始时赠送
+  SYSTEM_GRANT = 'system_grant', // 系统初始时赠送
 }
 
 /**
