@@ -5,7 +5,7 @@ export enum PaymentMethod {
   WECHAT = 'WECHAT', // 微信
   ALIPAY = 'ALIPAY', // 支付宝
   UNIONPAY = 'UNIONPAY', // 银联
-  SYSTEM = 'SYSTEM', // 系统
+  SYSTEM = 'system', // 系统
 }
 
 /**
