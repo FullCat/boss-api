@@ -28,7 +28,7 @@ class FinanceService extends BaseService {
   /**
    * 确保console认证
    */
-  private async ensureConsoleAuth(accessToken: string): Promise<void> {
+  private async ensureConsoleAuth(): Promise<void> {
     const consoleToken = await getVaultToken();
     this.setHeader('Authorization', `Bearer ${consoleToken.access_token}`);
   }
@@ -38,10 +38,9 @@ class FinanceService extends BaseService {
    */
   private async authApiCall<T>(
     operation: string,
-    accessToken: string,
     apiCall: () => Promise<any>
   ): Promise<T> {
-    await this.ensureConsoleAuth(accessToken);
+    await this.ensureConsoleAuth();
     return this.apiCall(operation, apiCall);
   }
 
@@ -49,10 +48,9 @@ class FinanceService extends BaseService {
    * 获取充值记录
    */
   async getTopUpRecords(
-    accessToken: string,
     query: TopUpRecordsQuery = {}
   ): Promise<RecordsResponse> {
-    return this.authApiCall('获取充值记录', accessToken, () =>
+    return this.authApiCall('获取充值记录', () =>
       this.httpClient.get<RecordsResponse>('/api/v1/orders', {
         params: query,
       })
@@ -63,10 +61,9 @@ class FinanceService extends BaseService {
    * 获取消费记录
    */
   async getDeductionRecords(
-    accessToken: string,
     query: DeductionRecordsQuery = {}
   ): Promise<RecordsResponse> {
-    return this.authApiCall('获取消费记录', accessToken, () =>
+    return this.authApiCall('获取消费记录', () =>
       this.httpClient.get<RecordsResponse>('/api/v1/deductions', {
         params: query,
       })

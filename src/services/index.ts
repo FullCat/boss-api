@@ -1,6 +1,7 @@
 import ApplicationService from './ApplicationService';
 import HttpClient, { HttpClientConfig } from '@/lib/httpClient';
-import { consoleDomain } from '@/config/config.json';
+import { consoleDomain, vaultDomain } from '@/config/config.json';
+import FinanceService from './FinanceService';
 
 // 服务实例缓存
 const serviceInstances = new Map<string, any>();
@@ -31,6 +32,13 @@ class ServiceFactory {
    */
   static getApplicationService(config?: HttpClientConfig): ApplicationService {
     return createService(ApplicationService, 'ApplicationService', config);
+  }
+
+  /**
+   * 获取财务服务实例
+   */
+  static getFinanceService(config?: HttpClientConfig): FinanceService {
+    return createService(FinanceService, 'FinanceService', config);
   }
 
   /**
@@ -65,8 +73,14 @@ export const applicationService = ServiceFactory.getApplicationService({
   timeout: 15000,
 });
 
+// 财务服务实例
+export const financeService = ServiceFactory.getFinanceService({
+  baseURL: vaultDomain || '',
+  timeout: 15000,
+});
+
 // 导出服务类和工厂
-export { ApplicationService, ServiceFactory, HttpClient };
+export { ApplicationService, ServiceFactory, HttpClient, FinanceService };
 
 // 导出类型
 export type { HttpClientConfig } from '@/lib/httpClient';

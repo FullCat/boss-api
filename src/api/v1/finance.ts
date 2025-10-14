@@ -3,7 +3,8 @@ import Resolve from '@/lib/helper';
 import { autoRefreshToken } from '@/middlewares/jwt';
 import jwt from 'jsonwebtoken';
 import { secret, vaultDomain } from '@/config/config.json';
-import FinanceService from '@/services/FinanceService';
+// import FinanceService from '@/services/FinanceService';
+import { financeService } from '@/services';
 import {
   PaymentMethod,
   getPaymentMethodLabel,
@@ -31,24 +32,7 @@ financeRouter.get('/rechargeRecords', autoRefreshToken, async (ctx) => {
       status,
     } = ctx.query;
 
-    // 获取token
-    const token = ctx.get('Authorization').split(' ')[1];
-    // 解析token
-    const decoded = jwt.verify(token, secret);
-    let accessToken = '';
-    if (typeof decoded === 'object') {
-      accessToken = decoded.a1AccessToken;
-    } else {
-      accessToken = '';
-    }
-    if (!accessToken) {
-      ctx.body = res.fail('', 'token解析失败');
-      return;
-    }
-    const financeService = new FinanceService({
-      baseURL: vaultDomain,
-    });
-    const recordsResult = await financeService.getTopUpRecords(accessToken, {
+    const recordsResult = await financeService.getTopUpRecords({
       page: parseInt(page as string),
       size: parseInt(pageSize as string),
     });
@@ -68,13 +52,11 @@ financeRouter.get('/rechargeRecords', autoRefreshToken, async (ctx) => {
         tenantName: record.user_name,
         amount: record.amount,
         paymentMethod: record.channel_type || '',
-        paymentMethodLabel: getPaymentMethodLabel(
-          record.channel_type as PaymentMethod
-        ) || '',
+        paymentMethodLabel:
+          getPaymentMethodLabel(record.channel_type as PaymentMethod) || '',
         rechargeType: record.trade_type || '',
-        rechargeTypeLabel: getRechargeTypeLabel(
-          record.trade_type as RechargeType
-        ) || '',
+        rechargeTypeLabel:
+          getRechargeTypeLabel(record.trade_type as RechargeType) || '',
         status: record.status,
         statusLabel: getPaymentStatusLabel(record.status as PaymentStatus),
       };
@@ -104,30 +86,10 @@ financeRouter.get('/tenantsBills', autoRefreshToken, async (ctx) => {
       provider,
     } = ctx.query;
 
-    // 获取token
-    const token = ctx.get('Authorization').split(' ')[1];
-    // 解析token
-    const decoded = jwt.verify(token, secret);
-    let accessToken = '';
-    if (typeof decoded === 'object') {
-      accessToken = decoded.a1AccessToken;
-    } else {
-      accessToken = '';
-    }
-    if (!accessToken) {
-      ctx.body = res.fail('', 'token解析失败');
-      return;
-    }
-    const financeService = new FinanceService({
-      baseURL: vaultDomain,
+    const recordsResult = await financeService.getDeductionRecords({
+      page: parseInt(page as string),
+      size: parseInt(pageSize as string),
     });
-    const recordsResult = await financeService.getDeductionRecords(
-      accessToken,
-      {
-        page: parseInt(page as string),
-        size: parseInt(pageSize as string),
-      }
-    );
 
     if (recordsResult.code !== 0) {
       ctx.body = res.fail(recordsResult.message, '获取租户账单失败');
@@ -138,15 +100,16 @@ financeRouter.get('/tenantsBills', autoRefreshToken, async (ctx) => {
     const recordsList = recordsData.rows;
 
     const list = recordsList.map((record: any) => {
-      const { app_name, billing_item, service_provider, consumption_details } = JSON.parse(
-        record.description
-      );
+      const { app_name, billing_item, service_provider, consumption_details } =
+        JSON.parse(record.description);
 
       let usageDetails = '';
       if (consumption_details) {
-        usageDetails = consumption_details.map((item: any) => {
-          return `${item.key}: ${item.value}`;
-        }).join(', ');
+        usageDetails = consumption_details
+          .map((item: any) => {
+            return `${item.key}: ${item.value}`;
+          })
+          .join(', ');
       }
 
       return {
