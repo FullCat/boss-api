@@ -1,6 +1,6 @@
 import Router from 'koa-router';
 import Resolve from '@/lib/helper';
-import { secret, expiresIn } from '@/config/config.json';
+import { secret, expiresIn, permissionId } from '@/config/config.json';
 import usersDao from '@/dao/users';
 import { v4 as uuidv4 } from 'uuid';
 import jwt from 'jsonwebtoken';
@@ -51,6 +51,14 @@ authRouter.get('/callback', async (ctx) => {
 
     // 查询用户信息
     const oidcUserInfo = await getUserInfo(oidcToken.id_token);
+
+    const { roles } = oidcUserInfo;
+
+    const hasPermission = roles.some((role: any) => role.id === permissionId);
+    if (!hasPermission) {
+      ctx.body = res.fail('', '你还没有管理权限，请联系系统管理员添加权限');
+      return;
+    }
 
     // 查询用户信息
     const [err, userInfo] = await usersDao.getUserByUserId(oidcUserInfo.sub);
