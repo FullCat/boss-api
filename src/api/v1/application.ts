@@ -10,12 +10,11 @@ const applicationRouter = new Router({ prefix: '/api/v1/application' });
 // 获取应用列表
 applicationRouter.get('/list', autoRefreshToken, async (ctx) => {
   try {
-    const { page = '1', pageSize = '10', name, creatorId } = ctx.query;
+    const { page = '1', pageSize = '10', keywords } = ctx.query;
     const result = await applicationService.getApplicationList({
       page: parseInt(page as string),
       page_size: parseInt(pageSize as string),
-      name: name as string,
-      creator_id: creatorId as string,
+      keywords: keywords as string,
     });
     ctx.body = res.json(result.data);
   } catch (error: any) {

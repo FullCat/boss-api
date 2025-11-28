@@ -5,8 +5,7 @@ import { getConsoleToken } from '@/core/oidc';
 export interface ApplicationListQuery {
   page?: number;
   page_size?: number;
-  name?: string;
-  creator_id?: string;
+  keywords?: string;
 }
 
 export interface ApplicationResponse {
