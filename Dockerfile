@@ -1,5 +1,7 @@
 FROM node:22.8-alpine3.19
 
+RUN apk add --no-cache git
+
 ENV TZ=Asia/Shanghai
 
 WORKDIR /usr/app
