@@ -15,7 +15,7 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0
       a1-sdk:
-        specifier: ssh+git@github.com:authick/a1-sdk-node.git#v2.0.2
+        specifier: https://github.com/authick/a1-sdk-node.git#v2.0.2
         version: git+https://git@github.com:authick/a1-sdk-node.git#4470762fee227976ba6e4c2b6319dc68911bc246
       axios:
         specifier: ^1.7.7
