@@ -8,13 +8,11 @@ WORKDIR /usr/app
 
 COPY . /usr/app
 
-RUN npm install -g pnpm
+RUN npm install -g yarn
 
-RUN rm -f pnpm-lock.yaml
+RUN yarn
 
-RUN pnpm install
-
-CMD ["pnpm", "start:prod"]
+CMD ["yarn", "start:prod"]
 
 EXPOSE 80
 
