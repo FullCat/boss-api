@@ -10,6 +10,8 @@ COPY . /usr/app
 
 RUN npm install -g pnpm
 
+RUN rm -f pnpm-lock.yaml
+
 RUN pnpm install
 
 CMD ["pnpm", "start:prod"]
