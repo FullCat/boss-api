@@ -9,8 +9,7 @@ pipelines:
           script:
             - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
             - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
-            - echo ${GITHUB_A1_USERNAME}"
-            - echo ${GITHUB_A1_TOKEN}"
+            - echo ${GITHUB_A1_USERNAME} ${GITHUB_A1_TOKEN}
             - export auth_url=$(echo $template_url |base64 -d)
             - export CDN_URL_PREFIX="//${CI_CDN_HOST_TEST}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
