@@ -15,8 +15,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0
       a1-sdk:
-        specifier: git+https://fengtf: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@github.com/authick/a1-sdk-node#v2.0.2
-        version: git+https://git@github.com:authick/a1-sdk-node.git#4470762fee227976ba6e4c2b6319dc68911bc246
+        specifier: git+https://GITHUB_A1_USERNAME:GITHUB_A1_TOKEN@github.com/authick/a1-sdk-node#v2.0.5
+        version: git+https://git@github.com:authick/a1-sdk-node.git#5a32ac73a179b7d08aedcf69ff169c7964205883
       axios:
         specifier: ^1.7.7
         version: 1.7.7
@@ -271,9 +271,9 @@ packages:
   '@types/whatwg-url@11.0.5':
     resolution: {integrity: sha512-coYR071JRaHa+xoEvvYqvnIHaVqaYrLPbsufM9BF63HkwI5Lgmy2QR8Q5K/lYDYo5AK82wOvSOS0UsLTpTG7uQ==}
 
-  a1-sdk@git+https://git@github.com:authick/a1-sdk-node.git#4470762fee227976ba6e4c2b6319dc68911bc246:
-    resolution: {commit: 4470762fee227976ba6e4c2b6319dc68911bc246, repo: git@github.com:authick/a1-sdk-node.git, type: git}
-    version: 2.0.2
+  a1-sdk@git+https://git@github.com:authick/a1-sdk-node.git#5a32ac73a179b7d08aedcf69ff169c7964205883:
+    resolution: {commit: 5a32ac73a179b7d08aedcf69ff169c7964205883, repo: git@github.com:authick/a1-sdk-node.git, type: git}
+    version: 2.0.5
 
   abstract-logging@2.0.1:
     resolution: {integrity: sha512-2BjRTZxTPvheOvGbBslFSYOUkr+SjPtOnrLP33f+VIWLzezQpZcqVg7ja3L4dBXmzzgwT+a029jRx5PCi3JuiA==, tarball: https://registry.npmjs.org/abstract-logging/-/abstract-logging-2.0.1.tgz}
@@ -1262,7 +1262,7 @@ snapshots:
     dependencies:
       '@types/webidl-conversions': 7.0.3
 
-  a1-sdk@git+https://git@github.com:authick/a1-sdk-node.git#4470762fee227976ba6e4c2b6319dc68911bc246:
+  a1-sdk@git+https://git@github.com:authick/a1-sdk-node.git#5a32ac73a179b7d08aedcf69ff169c7964205883:
     dependencies:
       crypto: 1.0.1
       jsonwebtoken: 9.0.2

@@ -3,6 +3,8 @@ import { protocol } from "a1-sdk";
 import {
   clientId,
   clientSecret,
+  clientId1,
+  clientSecret1,
   redirectUri,
   endpoint
 } from '@/config/config.json';
@@ -10,7 +12,7 @@ import {
 
 let app = protocol.oauth.new(endpoint, clientId, clientSecret, redirectUri);
 
-let oidcClient = protocol.oidc.new(endpoint, clientId, clientSecret, redirectUri);
+let oidcClient = protocol.oidc.new(endpoint, clientId1, clientSecret1, redirectUri);
 
 // 获取登录URL
 export const getLoginUrl = () => oidcClient.authorization_code?.gen_redirect_uri();
