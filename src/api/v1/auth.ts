@@ -15,7 +15,7 @@ const authRouter = new Router({ prefix: '/api/v1/auth' });
 // 登录
 authRouter.get('/login', async (ctx) => {
   try {
-    const loginUrl = getLoginUrl();
+    const loginUrl = await getLoginUrl();
     if (loginUrl) {
       ctx.redirect(loginUrl);
       return;
