@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import jwt from 'jsonwebtoken';
 import { autoRefreshToken } from '@/middlewares/jwt';
 import { getToken, getUserInfo, getLoginUrl } from '@/core/oidc';
-import type { UserClaims } from 'a1-sdk';
+import { UserClaims } from 'a1-sdk';
 
 const res = new Resolve();
 
@@ -15,7 +15,7 @@ const authRouter = new Router({ prefix: '/api/v1/auth' });
 // 登录
 authRouter.get('/login', async (ctx) => {
   try {
-    const loginUrl = await getLoginUrl();
+    const loginUrl = getLoginUrl();
     if (loginUrl) {
       ctx.redirect(loginUrl);
       return;
