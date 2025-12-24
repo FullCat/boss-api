@@ -4,12 +4,11 @@ RUN apk add --no-cache git openssh
 
 ENV TZ=Asia/Shanghai
 
-# 启用 corepack 以使用 pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
 WORKDIR /usr/app
 
 COPY . /usr/app
+
+RUN npm install -g pnpm
 
 RUN pnpm install
 
