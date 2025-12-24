@@ -8,9 +8,9 @@ WORKDIR /usr/app
 
 COPY . /usr/app
 
-RUN yarn
+RUN npm install
 
-CMD ["yarn", "start:prod"]
+CMD ["npm", "run", "start:prod"]
 
 EXPOSE 80
 
