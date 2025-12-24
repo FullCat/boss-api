@@ -10,6 +10,8 @@ pipelines:
             - export auth_url=$(echo $template_url |base64 -d)
             - export CDN_URL_PREFIX="//${CI_CDN_HOST_TEST}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
@@ -18,7 +20,7 @@ pipelines:
           name: deploy-dev
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txtestk8s
+            - txhkk8s
           script:
             - export DEPLOY_FILE_NAME=deployment CI_ENVIRONMENT_SLUG=dev K8S_REPLICAS=1 PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -31,7 +33,7 @@ pipelines:
           name: deploy-dev-service
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txtestk8s
+            - txhkk8s
           script:
             - export  CI_ENVIRONMENT_SLUG=dev PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -48,6 +50,8 @@ pipelines:
             - export auth_url=$(echo $template_url |base64 -d)
             - export CDN_URL_PREFIX="//${CI_CDN_HOST_TEST}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
@@ -57,7 +61,7 @@ pipelines:
           name: deploy-test
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txtestk8s
+            - txhkk8s
           script:
             - export DEPLOY_FILE_NAME=deployment CI_ENVIRONMENT_SLUG=test K8S_REPLICAS=1 PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -70,7 +74,7 @@ pipelines:
           name: deploy-test-service
           image: harbor.zlibs.com/bitnami/kubectl
           runs-on:
-            - txtestk8s
+            - txhkk8s
           script:
             - export  CI_ENVIRONMENT_SLUG=test PROJECT_ISP=tx
             - export auth_url=$(echo $template_url |base64 -d)
@@ -89,6 +93,8 @@ pipelines:
             - export BUILD_ENV="production"
             - export auth_url=$(echo $template_url |base64 -d)
             - git clone ${auth_url}
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
