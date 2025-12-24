@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import jwt from 'jsonwebtoken';
 import { autoRefreshToken } from '@/middlewares/jwt';
 import { getToken, getUserInfo, getLoginUrl } from '@/core/oidc';
-import { UserClaims } from 'a1-sdk';
+import type { UserClaims } from 'a1-sdk';
 
 const res = new Resolve();
 
