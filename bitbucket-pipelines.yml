@@ -5,13 +5,13 @@ pipelines:
           name: release
           image: docker
           runs-on:
-            - txoverseak8s
+            - txhkk8s
           script:
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - export auth_url=$(echo $template_url |base64 -d)
             - export CDN_URL_PREFIX="//${CI_CDN_HOST_TEST}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
-            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
-            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
@@ -45,13 +45,13 @@ pipelines:
           name: release
           image: docker
           runs-on:
-            - txoverseak8s
+            - txhkk8s
           script:
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - export auth_url=$(echo $template_url |base64 -d)
             - export CDN_URL_PREFIX="//${CI_CDN_HOST_TEST}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - git clone ${auth_url}
-            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
-            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
@@ -87,14 +87,14 @@ pipelines:
           name: release
           image: docker
           runs-on:
-            - txoverseak8s
+            - txhkk8s
           script:
+            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
+            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - export CDN_URL_PREFIX="https://${CI_CDN_HOST_PROD}/${BITBUCKET_REPO_SLUG}-assets/${BITBUCKET_BUILD_NUMBER}"
             - export BUILD_ENV="production"
             - export auth_url=$(echo $template_url |base64 -d)
             - git clone ${auth_url}
-            - sed -i "s/GITHUB_A1_USERNAME/${GITHUB_A1_USERNAME}/g" package.json
-            - sed -i "s/GITHUB_A1_TOKEN/${GITHUB_A1_TOKEN}/g" package.json
             - chmod +x ci-template/v/build-customize
             - ./ci-template/v/build-customize
           artifacts:
