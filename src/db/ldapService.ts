@@ -135,22 +135,8 @@ export class LdapService {
           attributes.length > 0
             ? attributes
             : [
-                'id',
-                'kind',
-                'cn',
-                'sn',
-                'mail',
-                'avatar',
-                'postalAddress',
-                'telephoneNumber',
-                'totp',
-                'userPassword',
-                'googleId',
-                'wechatOpenid',
-                'appleSub',
-                'source',
-                'createdAt',
-                'updatedAt',
+                '*',
+                '+'
               ],
         sizeLimit: 0, // 获取所有数据
         timeLimit: 30,
